@@ -1,0 +1,5 @@
+{
+    "userEmail": "dev@example.com",
+    "reportName": "SampleReport",
+    "baseUrl": "https://localhost:4173"
+}
