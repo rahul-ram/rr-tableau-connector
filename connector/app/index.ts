@@ -1,7 +1,8 @@
 import Connector from '@tableau/taco-toolkit'
 
 const connector = new Connector(async (initProps: any) => {
-  const { connectionData, secrets } = initProps
+  // For no-auth connector: ONLY access connectionData, ignore everything else
+  const connectionData = initProps?.connectionData || ''
   const data = (() => {
     try {
       return JSON.parse(connectionData || '{}')
@@ -15,10 +16,14 @@ const connector = new Connector(async (initProps: any) => {
 
   if (!userEmail || !reportName) {
     try {
-      const cfg = await (await fetch('dev.config.json')).json()
-      userEmail = cfg.userEmail || userEmail
-      reportName = cfg.reportName || reportName
-      baseUrl = cfg.baseUrl || baseUrl
+      // Use fetch for local file access, not connector.get
+      const response = await fetch('dev.config.json')
+      if (response.ok) {
+        const cfg = await response.json()
+        userEmail = cfg.userEmail || userEmail
+        reportName = cfg.reportName || reportName
+        baseUrl = cfg.baseUrl || baseUrl
+      }
     } catch { }
   }
 
@@ -29,12 +34,14 @@ const connector = new Connector(async (initProps: any) => {
       data: {
         userEmail,
         reportName,
-        baseUrl,
+        baseUrl
+        // Remove connector reference to avoid circular reference
       }
     }
   ]
 
-  connector.secrets = secrets || {}
+  // No secrets needed for no-auth connector
+  // connector.secrets = secrets || {}
 
   connector.submit()
 })

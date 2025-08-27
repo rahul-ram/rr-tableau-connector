@@ -1,4 +1,4 @@
-import { AsyncParser, DataContainer, DataType, ParseOptions } from '@tableau/taco-toolkit/handlers'
+import { AsyncParser, DataContainer, DataType, ParseOptions, FetchUtils } from '@tableau/taco-toolkit/handlers'
 
 // Define DataRow type locally to avoid import issues
 interface DataRow {
@@ -26,14 +26,16 @@ export default class ReportParser extends AsyncParser<DataRow[]> {
     if (!userEmail || !baseUrl) {
       throw new Error('Missing required parameters: userEmail and baseUrl')
     }
-    const headers = buildHeaders(secrets)
+    // No authentication headers for no-auth connector
+    const headers = buildHeaders()
     const dataSourceName = await getDataSourceName(baseUrl, userEmail, reportName, headers)
-    const schemaUrl = `${baseUrl}/reports/getSchema?dataSourceName=${encodeURIComponent(dataSourceName)}`
-    const response = await fetch(schemaUrl, { headers })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch schema: ${response.statusText}`)
-    }
-    const schemaResponse = await response.json() as SchemaResponse
+    const schemaUrl = `${baseUrl}/reports/getSchema?dataSourceName=${dataSourceName}`
+    console.log(`🔍 API CALL: Fetching schema from ${schemaUrl}`)
+    console.log(`🔍 DATA SOURCE NAME: "${dataSourceName}"`)
+    console.log(`🔍 HEADERS: ${JSON.stringify(headers)}`)
+
+    // Use FetchUtils.fetchJson for proper API calls in web-worker environment
+    const schemaResponse = await FetchUtils.fetchJson(schemaUrl, { headers }) as SchemaResponse
 
     if (!schemaResponse || !Array.isArray(schemaResponse.columns)) {
       throw new Error('Backend did not return a valid schema with columns')

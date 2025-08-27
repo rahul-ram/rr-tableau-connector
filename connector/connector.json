@@ -1,18 +1,22 @@
 {
   "name": "rr-tableau-connector",
-  "displayName": "Tablea Data Connector",
+  "displayName": "Tableau Connector",
   "version": "1.0.0",
   "tableau-version": {
     "min": "2023.3"
   },
   "vendor": {
-    "name": "rahul-ram",
-    "support-link": "https://rahulram.com",
-    "email": "support@vendor-name.com"
+    "name": "Rahul Ram",
+    "support-link": "https://rahul.ram.com",
+    "email": "support@rahul.ram.com"
   },
   "permission": {
     "api": {
-      "https://*.usgs.gov/": [
+      "https://rahul.ram.com*": [
+        "GET",
+        "POST"
+      ],
+      "http://localhost:*": [
         "GET",
         "POST"
       ]
@@ -22,7 +26,8 @@
     "type": "none"
   },
   "window": {
-    "height": 800,
-    "width": 600
+    "height": 600,
+    "width": 400,
+    "resizable": true
   }
 }
